@@ -1,40 +1,49 @@
-# Building the Project Plan & MVP Definition for the Data Science Sprint
+# Project Plan & MVP Definition: Student Performance Analytics
 
-Embarking on a Data Science project without a strict plan frequently leads to scope creep, endless model tuning, and "paralysis by analysis." This document explains how to properly scope a Data Science sprint by defining a rigid **Minimum Viable Product (MVP)**.
+This document serves as the formal project plan, defining the scope, timeline, and deliverables for the Student Performance Analytics data science sprint.
 
-## What is a Sprint?
-In Agile software development, a "Sprint" is a time-boxed period (commonly 2 weeks) wherein a specific set of work must be completed and made ready for review. 
-For Data Science, a sprint means moving from *a theoretical problem* to *a tangible, proven benchmark* as quickly as possible.
+## 1. Problem Statement
+College administrators and educators struggle to fairly evaluate individual student contributions during large-scale group projects. Because technical output and team dynamics are tracked subjectively or entirely offline, "free-riding" goes unnoticed, and high-performers are improperly graded. 
 
-## 1. Defining the Business Problem (The "Why")
-Every plan begins with a simple, non-technical question. 
-- **Bad Objective:** "I want to run a Random Forest on student data." (This is a technical action, not a goal).
-- **Good Objective:** "College administrators need an objective way to flag students who are falling behind in their group projects so they can intervene early." (This solves a real-world problem).
+**Objective:** Build a predictive machine learning pipeline that analyzes objective metrics (Git commits, pull requests, task completion, peer reviews) to identify "At-Risk," "Satisfactory," and "Excellent" students early, creating a transparent and data-driven evaluation process.
 
-## 2. Defining the MVP (Minimum Viable Product)
-The MVP is the absolute simplest version of your product that proves your concept works. It shouldn't be perfect; it should just be functional.
+## 2. Dataset Selection
+Due to privacy constraints around real student academic records, we are generating a **synthetic baseline dataset**.
+- **Data Source Structure:** A locally generated CSV file (`student_project_data.csv`) encompassing 500 records.
+- **Features (Inputs):** `commits` (int), `pull_requests` (int), `task_completion_rate` (float 0-1), `peer_review_score` (float 0-10), `meeting_attendance` (float 0-1), `communication_score` (float 0-10).
+- **Target Variables (Outputs):** `final_grade` (Continuous numeric 0-100) and `status` (Categorical: At-Risk, Satisfactory, Excellent).
 
-### The MVP Checklist for Data Projects:
-1. **The Dataset:** Do we have access to the data? 
-   - *Example:* Instead of waiting 6 months for IT to approve database access, our MVP generated synthetic data (`generate_data.py`).
-2. **The Output:** What exactly is the model predicting? 
-   - *Example:* A continuous score (`final_grade`) and categorized labels (`At-Risk`, `Satisfactory`, `Excellent`).
-3. **The Prototype Algorithm:** Can a basic algorithm find a pattern?
-   - *Example:* Our MVP used simple *K-Nearest Neighbors* inside `native_analysis.py` to prove that student commit history correlated with success. 
-4. **Deliverable Format:** How will the business user consume this?
-   - *Example:* A local Streamlit Web App (`app.py`), rather than a complicated cloud deployment.
+## 3. Sprint Timeline
+This project will be executed over a standard 2-week agile sprint.
 
-## 3. The Danger of "Vampire Tasks"
-If you don't define an MVP, you risk falling into "Vampire Tasks"—tasks that suck the life out of your sprint without adding value.
-- Trying to get data accuracy from 85% to 86% by tweaking hyper-parameters for 3 days.
-- Attempting to scrape external datasets that weren't included in the original scope.
-- Over-engineering the UI with complex CSS when a standard Streamlit dashboard suffices.
+- **Phase 1: Setup & Data Engineering (Days 1-3)**
+  - Define schema and implement `generate_data.py`.
+  - Validate the 500-record CSV constraint properties.
+- **Phase 2: Exploratory Data Analysis (EDA) (Days 4-6)**
+  - Generate correlation matrices testing features against the `final_grade`.
+  - Produce distribution plots to ensure realistic grade spread.
+- **Phase 3: Machine Learning Implementation (Days 7-10)**
+  - Develop `native_analysis.py` (Algorithm from scratch: K-Nearest Neighbors).
+  - Develop `analysis.py` (Scikit-Learn: Random Forest Regressor & Classifier).
+- **Phase 4: Deployment & Delivery (Days 11-14)**
+  - Design the `app.py` Streamlit UI Dashboard for non-technical administrators.
+  - Finalize documentation (`README.md`, `PROJECT_PLAN_AND_MVP.md`).
 
-## 4. Sprint Execution Flow
-A typical Data Science MVP Sprint should look like this:
-- **Days 1-2:** Data collection, generation, and cleaning.
-- **Days 3-4:** Exploratory Data Analysis (EDA)—finding correlations and building the baseline charts.
-- **Days 5-7:** Train Baseline Models (Scikit-Learn). Prove basic algorithmic viability.
-- **Days 8-10:** Package logic into the UI (e.g., Streamlit), finalize documentation (`README.md`), and prepare the presentation!
+## 4. Roles and Responsibilities
+For this sprint, responsibilities are organized as follows:
+- **Data Engineer:** Responsible for `generate_data.py`, ensuring the synthetic data accurately reflects realistic GitHub/academic metrics without nulls.
+- **Data Scientist:** Responsible for writing `analysis.py` and `native_analysis.py`, focusing on algorithmic tuning, preventing overfitting, and deriving EDA insights. 
+- **Full Stack / UI Developer:** Responsible for the `app.py` dashboard, mapping Python ML objects to interactive browser widgets (sliders/tabs) for the examiner presentation.
+- **Project Manager:** Maintains Sprint timeline, enforces MVP definitions, and coordinates final documentation. *(Note: As this is a solo-presentation format, all roles are executed sequentially by the primary student project owner.)*
 
-By strictly defining your MVP, you guarantee that at the end of the sprint, you have a working, end-to-end product to present to stakeholders!
+## 5. Minimum Viable Product (MVP) Definition
+The MVP for this sprint is strictly defined to completely prevent scope creep. It MUST include:
+1. **Locally runnable Data Script:** Outputting the CSV.
+2. **Two Trained Models:** One predicting raw grade (Regression), one predicting risk status (Classification).
+3. **Interactive UI:** A local Streamlit interface demonstrating the active model to the examiner (NO complex cloud deployment required for the MVP).
+
+## 6. Success Metrics
+The project is considered a success if it achieves the following quantitative thresholds:
+1. **Model Accuracy Strategy:** The Scikit-Learn classification model must correctly predict a student's `status` (At-Risk vs Excellent) with an **accuracy of at least 80%** on the validation test set.
+2. **Regression Constraint:** The Random Forest Regressor must isolate final grade predictions with an **RMSE (Root Mean Square Error) below 6.0**, representing a 6-point grading variance limit.
+3. **UI Latency:** The Streamlit predictive widget must update the predicted grade in under **0.5 seconds** when input sliders are adjusted.
